@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: ["20"]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Syntax check shipped scripts
+        # server.js 是零依赖的 Node 服务；Electron 只在打包时需要，CI 不装。
+        run: |
+          for f in main.js preload.js server.js app.js src/*.js; do
+            node --check "$f"
+          done
+
+      - name: Run smoke tests
+        # 用 node:test（内置）起真实本地服务，验证 /api/ping 往返。
+        run: node --test test/smoke.test.js
