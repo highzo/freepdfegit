@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>freepdfegit · PDF 阅读与编辑</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ===================== 顶部：菜单 + 工具条 ===================== -->
+<header class="topbar" id="topbar">
+  <div class="brand" title="freepdfegit" id="brandHome">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path d="M6 2h8l4 4v16H6z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M14 2v4h4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M9 12h6M9 16h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <span>freepdfegit</span>
+  </div>
+
+  <nav class="menubar" id="menubar">
+    <button class="mb" data-menu="file">文件</button>
+    <button class="mb" data-menu="edit">编辑</button>
+    <button class="mb" data-menu="view">视图</button>
+    <button class="mb" data-menu="tool">工具</button>
+    <button class="mb" data-menu="help">帮助</button>
+  </nav>
+
+  <div class="tgroup">
+    <button id="btnOpen" class="tb" title="打开 PDF（Ctrl+O）">
+      <svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v10H3z"/></svg><span>打开</span>
+    </button>
+    <button id="btnMerge" class="tb" title="把另一个 PDF 追加到当前文档后面">
+      <svg viewBox="0 0 24 24"><path d="M8 3h7l4 4v10H8z"/><path d="M5 7v14h10"/></svg><span>合并</span>
+    </button>
+    <button id="btnSave" class="tb primary" title="保存（Ctrl+S）">
+      <svg viewBox="0 0 24 24"><path d="M4 4h12l4 4v12H4z"/><path d="M8 4v6h8V4"/></svg><span>保存</span>
+    </button>
+    <button id="btnSaveAs" class="tb" title="另存为（换个名字/换个位置）">
+      <svg viewBox="0 0 24 24"><path d="M4 4h10l4 4v12H4z"/><path d="M8 4v6h6V4"/><path d="M15 17l4-4 3 3-4 4-3 1z"/></svg><span>另存为</span>
+    </button>
+  </div>
+
+  <div class="tgroup">
+    <button id="btnUndo" class="tb icon" title="撤销（Ctrl+Z）">
+      <svg viewBox="0 0 24 24"><path d="M9 7H5v-4"/><path d="M5 7a9 9 0 1 1-1 8"/></svg>
+    </button>
+    <button id="btnRedo" class="tb icon" title="重做（Ctrl+Shift+Z）">
+      <svg viewBox="0 0 24 24"><path d="M15 7h4v-4"/><path d="M19 7a9 9 0 1 0 1 8"/></svg>
+    </button>
+  </div>
+
+  <div class="tgroup" id="tools">
+    <button class="tb icon tool active" data-tool="select" title="选择 / 移动（V）">
+      <svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z"/></svg>
+    </button>
+    <button class="tb icon tool" data-tool="text" title="添加文字（T）">
+      <svg viewBox="0 0 24 24"><path d="M5 6h14M12 6v13"/></svg>
+    </button>
+    <button class="tb icon tool" data-tool="highlight" title="高亮（H）">
+      <svg viewBox="0 0 24 24"><path d="M4 18h16"/><path d="M8 14l7-7 3 3-7 7H8z"/></svg>
+    </button>
+    <button class="tb icon tool" data-tool="rect" title="矩形 / 遮盖（R）">
+      <svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12"/></svg>
+    </button>
+    <button class="tb icon tool" data-tool="pen" title="画笔（P）">
+      <svg viewBox="0 0 24 24"><path d="M4 20l4-1 10-10-3-3L5 16z"/><path d="M14 6l3 3"/></svg>
+    </button>
+    <button class="tb icon tool" data-tool="image" title="插入图片 / 签名（I）">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 17l5-4 4 3 3-2 4 3"/></svg>
+    </button>
+    <button class="tb icon tool" data-tool="measure" title="测量长度 / 面积">
+      <svg viewBox="0 0 24 24"><path d="M3 15l12-12 6 6-12 12z"/><path d="M7 11l2 2M10 8l2 2M13 5l2 2"/></svg>
+    </button>
+  </div>
+
+  <div class="tgroup" id="pagesOps">
+    <button id="btnRotL" class="tb icon" title="向左旋转当前页">
+      <svg viewBox="0 0 24 24"><path d="M4 9a8 8 0 1 1 2 9"/><path d="M4 4v5h5"/></svg>
+    </button>
+    <button id="btnRotR" class="tb icon" title="向右旋转当前页">
+      <svg viewBox="0 0 24 24"><path d="M20 9a8 8 0 1 0-2 9"/><path d="M20 4v5h-5"/></svg>
+    </button>
+    <button id="btnDelPage" class="tb icon" title="删除当前页">
+      <svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg>
+    </button>
+    <button id="btnInsert" class="tb icon" title="在当前页后面插入空白页">
+      <svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5z"/><path d="M12 11v6M9 14h6"/></svg>
+    </button>
+    <button id="btnExtract" class="tb icon" title="提取页面范围另存">
+      <svg viewBox="0 0 24 24"><path d="M4 5h9M4 10h9M4 15h6"/><path d="M16 9v7l4-3.5z"/></svg>
+    </button>
+  </div>
+
+  <div class="tgroup grow" id="viewOps">
+    <button id="btnZoomOut" class="tb icon" title="缩小">
+      <svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
+    </button>
+    <span id="zoomLabel" class="zoom-label" title="点击输入百分比">100%</span>
+    <button id="btnZoomIn" class="tb icon" title="放大">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button id="btnFit" class="tb" title="适应宽度">适宽</button>
+    <button id="btnActual" class="tb" title="实际大小 100%">1:1</button>
+  </div>
+
+  <div class="search">
+    <svg viewBox="0 0 24 24" class="s-ic"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg>
+    <input id="searchInput" type="search" placeholder="查找（Ctrl+F）" autocomplete="off" />
+    <span id="searchCount" class="s-count"></span>
+    <button id="btnPrevHit" class="tb icon sm" title="上一个（Shift+Enter）">
+      <svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg>
+    </button>
+    <button id="btnNextHit" class="tb icon sm" title="下一个（Enter）">
+      <svg viewBox="0 0 24 24"><path d="M6 10l6 6 6-6"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- ===================== 第二行：功能带 ===================== -->
+<div class="ribbon" id="ribbon">
+  <button class="rb on" data-act="edit" id="rbEdit">
+    <svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M14 4l4 4"/></svg><span>编辑内容</span>
+  </button>
+  <button class="rb" data-act="export"><svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M8 11l4 4 4-4"/><path d="M4 19h16"/></svg><span>导出</span></button>
+  <button class="rb" data-act="ocr"><svg viewBox="0 0 24 24"><path d="M4 8V5h4M20 8V5h-4M4 16v3h4M20 16v3h-4"/><path d="M8 12h8"/></svg><span>扫描识别</span></button>
+  <span class="rb-sep"></span>
+  <button class="rb" data-act="stamp"><svg viewBox="0 0 24 24"><path d="M6 17h12v3H6z"/><path d="M9 17V9a3 3 0 1 1 6 0v8"/></svg><span>图章</span></button>
+  <button class="rb" data-act="sign"><svg viewBox="0 0 24 24"><path d="M3 18c4 0 5-9 8-9s1 7 4 7 2-4 5-4"/></svg><span>签名/表单</span></button>
+  <button class="rb" data-act="rich"><svg viewBox="0 0 24 24"><path d="M9 15l6-6"/><path d="M7 17a4 4 0 0 1 0-6l3-3"/><path d="M17 7a4 4 0 0 1 0 6l-3 3"/></svg><span>链接/附件</span></button>
+  <span class="rb-sep"></span>
+  <button class="rb" data-act="pageno"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18"/><path d="M9 17h6"/></svg><span>页码/页眉</span></button>
+  <button class="rb" data-act="watermark"><svg viewBox="0 0 24 24"><path d="M12 3s6 6 6 10a6 6 0 0 1-12 0c0-4 6-10 6-10z"/></svg><span>水印</span></button>
+  <button class="rb" data-act="comment"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span>批注汇总</span></button>
+  <button class="rb" data-act="compare"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M4 7h6M4 12h6M14 7h6M14 12h6"/></svg><span>比较</span></button>
+  <span class="rb-sep"></span>
+  <button class="rb" data-act="compress"><svg viewBox="0 0 24 24"><path d="M12 3v6M9 6l3 3 3-3"/><path d="M12 21v-6M9 18l3-3 3 3"/></svg><span>压缩</span></button>
+  <button class="rb" data-act="protect"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>加口令</span></button>
+  <button class="rb" data-act="props"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.5"/></svg><span>属性</span></button>
+  <button class="rb more" data-act="home" style="margin-left:auto"><span>主页</span></button>
+</div>
+
+<!-- ===================== 主页（Acrobat 那种功能面板） ===================== -->
+<main class="home" id="home">
+  <div class="home-head">
+    <h1>freepdfegit</h1>
+    <p>本地 PDF 阅读 · 编辑 · 转换 · 识别。文件不出本机，不联网也能用。</p>
+    <div class="home-open">
+      <button class="btn btn-primary" id="btnOpenHome">选择 PDF 文件</button>
+      <span class="muted">或者把文件直接拖进窗口</span>
+    </div>
+  </div>
+
+  <section class="hsec">
+    <h2>创建和编辑</h2>
+    <div class="tiles">
+      <button class="tile" data-act="create"><i class="ic-red">＋</i><b>创建 PDF</b><span>图片 / 空白 / 文字</span></button>
+      <button class="tile" data-act="merge"><i class="ic-blue">⇄</i><b>合并文件</b><span>多个 PDF 合成一个</span></button>
+      <button class="tile" data-act="organize"><i class="ic-violet">▤</i><b>组织页面</b><span>拖动排序 / 删页 / 转页</span></button>
+      <button class="tile" data-act="edit"><i class="ic-blue2">✎</i><b>编辑 PDF</b><span>直接改原文的文字</span></button>
+      <button class="tile" data-act="export"><i class="ic-teal">⇩</i><b>导出 PDF</b><span>图片 / Word / TXT / 网页</span></button>
+      <button class="tile" data-act="ocr"><i class="ic-green">⌕</i><b>扫描和 OCR</b><span>扫描件认字，可搜索</span></button>
+      <button class="tile" data-act="rich"><i class="ic-cyan">⛓</i><b>富媒体</b><span>网页链接 / 嵌入附件</span></button>
+    </div>
+  </section>
+
+  <section class="hsec">
+    <h2>表单和签名</h2>
+    <div class="tiles">
+      <button class="tile" data-act="sign"><i class="ic-violet">✍</i><b>填写和签名</b><span>手写签名 / 填表单</span></button>
+      <button class="tile" data-act="prepare"><i class="ic-violet2">▭</i><b>准备表单</b><span>在页面上划出填写位</span></button>
+      <button class="tile" data-act="esign"><i class="ic-purple">⇢</i><b>请求电子签名</b><span>（需联网签平台）</span></button>
+      <button class="tile" data-act="cert"><i class="ic-green2">✓</i><b>证书</b><span>查看数字签名状态</span></button>
+    </div>
+  </section>
+
+  <section class="hsec">
+    <h2>共享并审阅</h2>
+    <div class="tiles">
+      <button class="tile" data-act="share"><i class="ic-blue">↗</i><b>共享</b><span>导出单文件网页版</span></button>
+      <button class="tile" data-act="sendcomment"><i class="ic-amber">✉</i><b>发送以供注释</b><span>汇总批注成 Word</span></button>
+      <button class="tile" data-act="comment"><i class="ic-amber2">💬</i><b>注释</b><span>高亮 / 文字 / 画笔</span></button>
+      <button class="tile" data-act="stamp"><i class="ic-pink">◉</i><b>图章</b><span>已批准 / 草稿 / 日期</span></button>
+      <button class="tile" data-act="compare"><i class="ic-pink2">≠</i><b>比较文件</b><span>两份 PDF 差异</span></button>
+      <button class="tile" data-act="measure"><i class="ic-purple2">📏</i><b>测量</b><span>长度 / 面积</span></button>
+      <button class="tile" data-act="watermark"><i class="ic-teal">≈</i><b>水印</b><span>文字水印，全页铺</span></button>
+      <button class="tile" data-act="batchwm"><i class="ic-teal">≈</i><b>批量水印</b><span>多份 PDF 一次盖上同一句话</span></button>
+      <button class="tile" data-act="pageno"><i class="ic-teal2">#</i><b>页面编号</b><span>页眉页脚 / 页码</span></button>
+      <button class="tile" data-act="compress"><i class="ic-slate">▣</i><b>压缩</b><span>把体积压下去</span></button>
+      <button class="tile" data-act="protect"><i class="ic-slate2">🔒</i><b>保护</b><span>加打开口令</span></button>
+      <button class="tile" data-act="props"><i class="ic-gray">i</i><b>文档属性</b><span>标题 / 作者 / 元数据</span></button>
+      <button class="tile" data-act="batch"><i class="ic-gray2">⊞</i><b>批量</b><span>多文件排队处理</span></button>
+    </div>
+  </section>
+
+  <div class="home-foot">
+    <span>本地处理 · 不上传 · 无广告</span>
+    <span id="homeVer" class="muted"></span>
+  </div>
+</main>
+
+<!-- ===================== 编辑器 ===================== -->
+<main class="shell" id="shell">
+  <aside class="side" id="side">
+    <div class="side-head">
+      <span>页面</span>
+      <span id="thumbCount" class="muted">0</span>
+    </div>
+    <div id="thumbs" class="thumbs"></div>
+  </aside>
+
+  <section class="stage" id="stage">
+    <div id="pages" class="pages"></div>
+    <div id="drop" class="drop">
+      <div class="drop-inner">
+        <svg viewBox="0 0 24 24" width="40" height="40"><path d="M6 2h8l4 4v16H6z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M9 13h6M9 17h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <p class="drop-t">把 PDF 拖进来，或者</p>
+        <button id="btnOpen2" class="btn">选择一个文件</button>
+        <p class="drop-s">全程在本机处理，不上传、不联网</p>
+      </div>
+    </div>
+  </section>
+
+  <aside class="props" id="props">
+    <div class="prop-head">工具属性</div>
+    <div class="prop-body">
+      <label class="row"><span>颜色</span><input id="pColor" type="color" value="#e11d48" /></label>
+      <label class="row"><span>字号</span><input id="pSize" type="range" min="6" max="72" step="1" value="16" /><b id="pSizeV">16</b></label>
+      <label class="row"><span>线宽</span><input id="pWidth" type="range" min="1" max="12" step="1" value="2" /><b id="pWidthV">2</b></label>
+      <label class="row"><span>透明度</span><input id="pAlpha" type="range" min="10" max="100" step="5" value="100" /><b id="pAlphaV">100</b></label>
+      <label class="row"><span>字体</span>
+        <select id="pFont">
+          <option value="sans">黑体</option>
+          <option value="serif">宋体</option>
+          <option value="kai">楷体</option>
+        </select>
+      </label>
+      <div class="sep"></div>
+      <div id="selInfo" class="selinfo muted">未选中对象</div>
+      <div class="sep"></div>
+      <div class="prop-head2">文档</div>
+      <div id="docInfo" class="docinfo muted">还没有打开文件</div>
+      <div class="sep"></div>
+      <div class="prop-head2">快捷</div>
+      <div class="quick">
+        <button class="qbtn" data-act="export">导出为…</button>
+        <button class="qbtn" data-act="ocr">扫描识别</button>
+        <button class="qbtn" data-act="compress">压缩</button>
+        <button class="qbtn" data-act="protect">加口令</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<footer class="status" id="statusbar">
+  <span id="stPage">— / —</span>
+  <span class="dot"></span>
+  <span id="stMsg">就绪</span>
+  <span class="grow"></span>
+  <span id="stEdits" class="muted"></span>
+  <span id="stSize" class="muted"></span>
+</footer>
+
+<div id="modal"></div>
+<div id="menuLayer" class="menu-layer"></div>
+
+<input id="fileInput" type="file" accept="application/pdf,.pdf" hidden />
+<input id="mergeInput" type="file" accept="application/pdf,.pdf" hidden />
+<input id="imgInput" type="file" accept="image/*" hidden />
+
+<script src="vendor/pdf.min.js"></script>
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="vendor/fontkit.min.js"></script>
+<script src="vendor/pdfencrypt.js"></script>
+<script src="app.js"></script>
+<script src="src/kit.js"></script>
+<script src="src/content.js"></script>
+<script src="src/exporting.js"></script>
+<script src="src/ocr.js"></script>
+<script src="src/tools.js"></script>
+<script src="src/ui.js"></script>
+<script src="src/e2e.js"></script>
+</body>
+</html>

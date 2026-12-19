@@ -1,0 +1,61 @@
+{
+  "name": "freepdfegit",
+  "productName": "freepdfegit",
+  "version": "1.3.0",
+  "description": "本地 PDF 阅读 / 编辑 / 转换 / 识别（免费）",
+  "main": "main.js",
+  "author": "freepdfegit",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "web": "node server.js",
+    "build:win": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "com.freepdfegit.app",
+    "productName": "freepdfegit",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "server.js",
+      "index.html",
+      "style.css",
+      "app.js",
+      "src/**/*",
+      "vendor/**/*",
+      "package.json",
+      "build/icon.ico"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "electronDist": "node_modules/electron/dist",
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "freepdfegit-${version}-安装版.exe",
+      "shortcutName": "freepdfegit"
+    }
+  }
+}

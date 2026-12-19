@@ -1,0 +1,18 @@
+freepdfegit - Third-party credits
+=================================
+
+Bundled in vendor/ (their licenses apply):
+  - PDF.js 3.11 (Mozilla, Apache-2.0) — PDF rendering, plus 169 CJK CMaps
+  - pdf-lib 1.17 (MIT) — PDF creation and modification
+  - fontkit (MIT) — font embedding
+  - pdf-lib-encrypt (MIT) — AES-256 / V5 R6 encryption
+
+Runtime (installed via npm, not redistributed):
+  - Electron 33 (MIT)
+  - electron-builder 25 (MIT)
+
+Chinese font: simhei.ttf is read from the host system at runtime and is NOT
+bundled or redistributed in this repository.
+
+OCR uses a user-configured vision model endpoint. No model or API key is
+included; keys are stored only in the browser's localStorage.
